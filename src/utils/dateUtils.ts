@@ -80,11 +80,25 @@ const RELEASE_SCHEDULES: ReleaseSchedules = {
   }
 };
 
+// Release dates the agency has published. The rule-based schedule below only
+// knows the advance GDP estimate, so BEA's second and third estimates go here.
+// Times are Eastern (UTC-5 in winter).
+const SCHEDULED_RELEASES: { [indicatorId: string]: string[] } = {
+  'gdp-growth': [
+    '2026-12-23T08:30:00-05:00', // GDP third estimate, Q3 2026
+  ],
+};
+
 export function getNextUpdateDate(indicator: EconomicIndicator): Date | null {
   if (!indicator || !indicator.frequency || !indicator.id) {
     return null;
   }
   const now = new Date();
+  const scheduled = (SCHEDULED_RELEASES[indicator.id] || [])
+    .map(d => new Date(d))
+    .filter(d => d > now)
+    .sort((a, b) => a.getTime() - b.getTime());
+  if (scheduled.length) return scheduled[0];
   const schedule = RELEASE_SCHEDULES[indicator.frequency as keyof typeof RELEASE_SCHEDULES];
   if (!schedule) return null;
   const specificSchedule = schedule[indicator.id as keyof typeof schedule] || schedule.default;

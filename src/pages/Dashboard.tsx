@@ -17,7 +17,7 @@ import FrontPage, { FRONT_PAGE_IDS } from '../components/FrontPage';
 import LatestPost from '../components/LatestPost';
 
 const INDICATOR_GROUPS = [
-  { title: 'More Indicators', note: 'Growth, inflation, debt, income', ids: (id: string) => !FRONT_PAGE_IDS.includes(id) },
+  { title: 'More Indicators', note: 'Inflation, debt, income', ids: (id: string) => !FRONT_PAGE_IDS.includes(id) },
 ];
 
 export default function Dashboard() {

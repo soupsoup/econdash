@@ -5,6 +5,7 @@ import { presidents } from '../data/presidents';
 
 // Indicators shown on the front page; the dashboard hides these from its card grid.
 export const FRONT_PAGE_IDS = [
+  'gdp-growth',
   'unemployment',
   'job-creation',
   'gas-prices',
@@ -27,6 +28,11 @@ interface Reading {
 const time = (d: string) => new Date(d + 'T00:00:00').getTime();
 const monthYear = (d: string) =>
   new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+// Quarterly series are dated on the quarter's first day (2026-07-01 is Q3 2026).
+const quarter = (d: string) => {
+  const dt = new Date(d + 'T00:00:00');
+  return `Q${Math.floor(dt.getMonth() / 3) + 1} ${dt.getFullYear()}`;
+};
 
 function read(all: IndicatorData[], id: string): Reading | null {
   const item = all.find(d => d.indicator?.id === id);
@@ -60,7 +66,8 @@ function verdict(r: Reading): Verdict | null {
 
 // ---------- Scoreboard tiles ----------
 
-const TILES: { id: string; label: string; fmt: (v: number) => string }[] = [
+const TILES: { id: string; label: string; fmt: (v: number) => string; period?: (d: string) => string }[] = [
+  { id: 'gdp-growth', label: 'GDP growth', fmt: v => `${v.toFixed(1)}%`, period: quarter },
   { id: 'unemployment', label: 'Unemployment', fmt: v => `${v.toFixed(1)}%` },
   { id: 'job-creation', label: 'Jobs', fmt: v => `${(v / 1000).toFixed(1)}M` },
   { id: 'gas-prices', label: 'Gas', fmt: v => `$${v.toFixed(2)}` },
@@ -96,7 +103,7 @@ function Tiles({ all }: { all: IndicatorData[] }) {
             <div className="mt-2 font-display font-extrabold text-6xl sm:text-7xl leading-none">{t.fmt(r.latest.value)}</div>
             {r.yearAgo && (
               <div className="mt-1 text-base font-medium">
-                Was {t.fmt(r.yearAgo.value)} in {monthYear(r.yearAgo.date)}
+                Was {t.fmt(r.yearAgo.value)} in {(t.period ?? monthYear)(r.yearAgo.date)}
               </div>
             )}
           </Link>
