@@ -137,6 +137,7 @@ const DataTable: React.FC<DataTableProps> = ({ data, indicator, onDelete, onEdit
   const formatValue = (value: number) => {
     switch (indicator.id) {
       case 'monthly-inflation':
+      case 'core-pce':
       case 'unemployment-rate':
       case 'gdp-growth':
         return `${value.toFixed(2)}%`;

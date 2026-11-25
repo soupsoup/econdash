@@ -54,7 +54,7 @@ const DataSourceInfo: React.FC = () => {
         <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-3 text-base">
           <div><dt className="eyebrow">Daily</dt><dd>Stock market indices</dd></div>
           <div><dt className="eyebrow">Weekly</dt><dd>Gas prices, mortgage rates</dd></div>
-          <div><dt className="eyebrow">Monthly</dt><dd>Unemployment, inflation, jobs, manufacturing</dd></div>
+          <div><dt className="eyebrow">Monthly</dt><dd>Unemployment, inflation (CPI, core PCE), jobs, manufacturing</dd></div>
           <div><dt className="eyebrow">Quarterly</dt><dd>GDP growth, federal debt</dd></div>
           <div><dt className="eyebrow">Yearly</dt><dd>Median household income</dd></div>
         </dl>

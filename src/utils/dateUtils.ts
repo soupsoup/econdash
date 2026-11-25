@@ -57,6 +57,7 @@ const RELEASE_SCHEDULES: ReleaseSchedules = {
     'monthly-inflation': { day: 10, hour: 8, minute: 30 }, // Around 10th, 8:30 AM ET
     'job-creation': { day: 1, hour: 8, minute: 30 }, // First Friday, 8:30 AM ET
     cpi: { day: 10, hour: 8, minute: 30 }, // Around 10th, 8:30 AM ET
+    'core-pce': { day: 28, hour: 8, minute: 30 }, // BEA Personal Income and Outlays, late in the month
     default: { day: 15, hour: 8, minute: 30 }
   },
   quarterly: {
@@ -86,6 +87,9 @@ const RELEASE_SCHEDULES: ReleaseSchedules = {
 const SCHEDULED_RELEASES: { [indicatorId: string]: string[] } = {
   'gdp-growth': [
     '2026-12-23T08:30:00-05:00', // GDP third estimate, Q3 2026
+  ],
+  'core-pce': [
+    '2026-12-23T08:30:00-05:00', // Personal Income and Outlays, November 2026
   ],
 };
 

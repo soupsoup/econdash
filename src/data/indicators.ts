@@ -134,6 +134,19 @@ export const economicIndicators: EconomicIndicator[] = [
     transform: 'none'
   },
   {
+    id: 'core-pce',
+    name: 'Core PCE Inflation (12-Month % Change)',
+    description: "12-month percent change in the PCE price index excluding food and energy, the Federal Reserve's preferred inflation gauge",
+    unit: '%',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/PCEPILFE',
+    frequency: 'monthly',
+    higherIsBetter: false,
+    seriesId: 'PCEPILFE',
+    transform: 'none',
+    fredUnits: 'pc1' // FRED returns the change from a year earlier
+  },
+  {
     id: 'jobless-claims',
     name: 'Initial Jobless Claims',
     description: 'New filings for unemployment insurance each week, seasonally adjusted. A fast read on layoffs.',

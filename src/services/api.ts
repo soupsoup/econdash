@@ -348,7 +348,7 @@ export const fetchIndicatorData = async (indicatorId: string): Promise<Indicator
       observation_start: '1950-01-01',
       observation_end: today,
       sort_order: 'desc',
-      units: 'lin',
+      units: indicator.fredUnits || 'lin',
       file_type: 'json'
     });
 

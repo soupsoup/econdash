@@ -8,7 +8,7 @@ const KNOWN_KEY = 'knownIndicators';
 // already seen. Anything outside this list counts as new for existing visitors.
 const LEGACY_IDS = economicIndicators
   .map(i => i.id)
-  .filter(id => !id.endsWith('-mfg') && !['manufacturing-employment', 'core-capital-goods-orders', 'empire-state-manufacturing'].includes(id));
+  .filter(id => !id.endsWith('-mfg') && !['manufacturing-employment', 'core-capital-goods-orders', 'empire-state-manufacturing', 'core-pce'].includes(id));
 
 function read<T>(key: string): T | null {
   try {

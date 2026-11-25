@@ -19,6 +19,7 @@ export interface EconomicIndicator {
   higherIsBetter: boolean;
   seriesId: string;
   transform?: 'none' | 'pct_change' | 'pct_change_year' | 'divide_by_1000';
+  fredUnits?: 'lin' | 'chg' | 'ch1' | 'pch' | 'pc1' | 'pca';
 }
 
 export interface IndicatorDataPoint {

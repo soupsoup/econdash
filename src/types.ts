@@ -9,6 +9,7 @@ export interface EconomicIndicator {
   higherIsBetter: boolean;
   seriesId: string;
   transform: 'none' | 'percent_change' | 'yoy';
+  fredUnits?: 'lin' | 'chg' | 'ch1' | 'pch' | 'pc1' | 'pca'; // FRED transformation; defaults to 'lin' (levels)
   csvData?: IndicatorDataPoint[]; // Optional CSV fallback data
 }
 
