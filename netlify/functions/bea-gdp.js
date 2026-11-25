@@ -35,7 +35,7 @@ exports.handler = async function(event, context) {
       };
     }
     // Filter for LineDescription = 'Gross domestic product, current dollars'
-    const gdpData = results.Data.filter(d => d.LineDescription === 'Gross domestic product, current dollars');
+    const gdpData = results.Data.filter(d => String(d.LineNumber) === '1');
     // Map to { date, value } with correct date formatting
     const quarterToMonth = { Q1: '01', Q2: '04', Q3: '07', Q4: '10' };
     const formatted = gdpData.map(d => {
