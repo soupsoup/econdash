@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { IndicatorData, IndicatorDataPoint, EconomicIndicator } from '../types';
-import { economicIndicators } from '../data/indicators';
+import { economicIndicators, allIndicators } from '../data/indicators';
 import axios from 'axios';
 import { createClient } from '@supabase/supabase-js';
 
@@ -253,7 +253,7 @@ export const fetchIndicatorData = async (indicatorId: string): Promise<Indicator
 
   try {
     // Try to fetch from API
-    const indicator = economicIndicators.find(i => i.id === indicatorId);
+    const indicator = allIndicators.find(i => i.id === indicatorId);
     if (!indicator) {
       console.error(`Invalid indicator ID: ${indicatorId}`);
       throw new Error('Invalid indicator ID');
@@ -470,7 +470,7 @@ export const fetchIndicatorData = async (indicatorId: string): Promise<Indicator
     if (uploadedData) {
       console.log(`Using uploaded CSV fallback for ${indicatorId}`);
       const parsed = JSON.parse(uploadedData);
-      const indicator = economicIndicators.find(i => i.id === indicatorId);
+      const indicator = allIndicators.find(i => i.id === indicatorId);
       if (indicatorId === 'cpi' && parsed.data && parsed.data.length > 0) {
         // Check if values are likely index values (e.g., > 20)
         const isIndex = parsed.data.some((point: any) => point.value > 20);
@@ -618,7 +618,7 @@ export const clearAllStoredData = (): void => {
 };
 
 export const updateIndicatorData = (indicatorId: string, newData: IndicatorDataPoint[], source: 'api' | 'upload' = 'upload'): void => {
-  const indicator = economicIndicators.find(ind => ind.id === indicatorId);
+  const indicator = allIndicators.find(ind => ind.id === indicatorId);
   if (!indicator) throw new Error(`Invalid indicator ID: ${indicatorId}`);
 
   const localStorageKey = `indicator-${indicatorId}`;
