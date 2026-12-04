@@ -203,8 +203,10 @@ function Manufacturing({ all }: { all: IndicatorData[] }) {
             <div className="eyebrow !text-base flex-1">{m.label}</div>
             <div className="mt-1 font-display font-extrabold text-6xl leading-none">{m.fmt(r.latest.value)}</div>
             {r.yearAgo && (() => {
-              const d = r.latest.value - r.yearAgo.value;
-              const v = verdict(r);
+              const raw = r.latest.value - r.yearAgo.value;
+              // Treat a change too small to show at this precision as flat.
+              const d = m.fmt(r.latest.value) === m.fmt(r.yearAgo.value) ? 0 : raw;
+              const v = d === 0 ? 'flat' : verdict(r);
               const arrow = d > 0 ? '▲' : d < 0 ? '▼' : '■';
               return (
                 <>
