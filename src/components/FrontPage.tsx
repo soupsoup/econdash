@@ -38,6 +38,32 @@ export const PERIODS = [
 ] as const;
 type Period = typeof PERIODS[number];
 
+function PeriodSwitch({ value, onChange, label, className = '' }: {
+  value: Period;
+  onChange: (p: Period) => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div role="tablist" aria-label={label} className={`inline-flex border-2 border-ink font-display font-bold tracking-[0.06em] uppercase ${className}`}>
+      {PERIODS.map(p => (
+        <button
+          key={p.months}
+          type="button"
+          role="tab"
+          aria-selected={p.months === value.months}
+          onClick={() => onChange(p)}
+          className={`px-4 py-1.5 border-r-2 border-ink last:border-r-0 ${
+            p.months === value.months ? 'bg-ink text-paper' : 'text-ink hover:bg-ink/10'
+          }`}
+        >
+          {p.tab}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const time = (d: string) => new Date(d + 'T00:00:00').getTime();
 const monthYear = (d: string) =>
   new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
@@ -135,16 +161,19 @@ function Tiles({ all, period }: { all: IndicatorData[]; period: Period }) {
 
 // ---------- Manufacturing ("Made in America") ----------
 
-const MFG: { id: string; label: string; fmt: (v: number) => string }[] = [
+const MFG: { id: string; label: string; fmt: (v: number) => string; dfmt?: (v: number) => string }[] = [
   { id: 'industrial-production-mfg', label: 'Production', fmt: v => v.toFixed(1) },
   { id: 'capacity-utilization-mfg', label: 'Capacity used', fmt: v => `${v.toFixed(1)}%` },
-  { id: 'manufacturing-employment', label: 'Factory jobs', fmt: v => `${(v / 1000).toFixed(2)}M` },
+  { id: 'manufacturing-employment', label: 'Factory jobs', fmt: v => `${(v / 1000).toFixed(2)}M`, dfmt: v => `${Math.round(v)}K` },
   { id: 'core-capital-goods-orders', label: 'Capital orders', fmt: v => `$${(v / 1000).toFixed(1)}B` },
   { id: 'empire-state-manufacturing', label: 'Empire State', fmt: v => v.toFixed(1) },
 ];
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five'];
 
-function Manufacturing({ all, period }: { all: IndicatorData[]; period: Period }) {
+const GOOD = '#7FD69B'; // green on navy for a move that helps households
+
+function Manufacturing({ all }: { all: IndicatorData[] }) {
+  const [period, setPeriod] = useState<Period>(PERIODS[0]);
   const cells = MFG.map(m => ({ m, r: read(all, m.id, period.months) })).filter(x => x.r) as { m: typeof MFG[number]; r: Reading }[];
   if (cells.length === 0) return null;
   const withYear = cells.filter(c => c.r.yearAgo);
@@ -159,7 +188,10 @@ function Manufacturing({ all, period }: { all: IndicatorData[]; period: Period }
     <section className="mt-14">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-[3px] border-ink pb-2">
         <h2 className="section-title !text-5xl sm:!text-6xl">Made in America</h2>
-        <span className="font-display font-bold text-lg tracking-[0.12em] uppercase text-accent">{summary}</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span className="font-display font-bold text-lg tracking-[0.12em] uppercase text-accent">{summary}</span>
+          <PeriodSwitch value={period} onChange={setPeriod} label="Compare manufacturing with" className="text-sm" />
+        </div>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         {cells.map(({ m, r }) => (
@@ -170,7 +202,23 @@ function Manufacturing({ all, period }: { all: IndicatorData[]; period: Period }
           >
             <div className="eyebrow !text-base flex-1">{m.label}</div>
             <div className="mt-1 font-display font-extrabold text-6xl leading-none">{m.fmt(r.latest.value)}</div>
-            {r.yearAgo && <div className="mt-1 text-base text-ink-soft">Was {m.fmt(r.yearAgo.value)}</div>}
+            {r.yearAgo && (() => {
+              const d = r.latest.value - r.yearAgo.value;
+              const v = verdict(r);
+              const arrow = d > 0 ? '▲' : d < 0 ? '▼' : '■';
+              return (
+                <>
+                  <div
+                    className={`mt-2 font-display font-bold text-xl tracking-[0.04em] ${v === 'worse' ? 'text-accent' : v === 'better' ? '' : 'text-ink-soft'}`}
+                    style={v === 'better' ? { color: GOOD } : undefined}
+                    aria-label={`${d > 0 ? 'Up' : d < 0 ? 'Down' : 'Unchanged'} ${(m.dfmt ?? m.fmt)(Math.abs(d))} from ${period.against}`}
+                  >
+                    {arrow} {d === 0 ? 'Flat' : `${d > 0 ? '+' : '−'}${(m.dfmt ?? m.fmt)(Math.abs(d))}`}
+                  </div>
+                  <div className="mt-0.5 text-base text-ink-soft">Was {m.fmt(r.yearAgo.value)}</div>
+                </>
+              );
+            })()}
           </Link>
         ))}
       </div>
@@ -191,26 +239,11 @@ export default function FrontPage({ indicators }: { indicators: IndicatorData[] 
         <p className="mt-6 max-w-2xl text-xl leading-snug text-ink-soft">
           Every indicator, compared with {period.against}. No spin, just the direction of travel.
         </p>
-        <div role="tablist" aria-label="Compare with" className="mt-6 inline-flex border-2 border-ink font-display font-bold text-lg tracking-[0.06em] uppercase">
-          {PERIODS.map(p => (
-            <button
-              key={p.months}
-              type="button"
-              role="tab"
-              aria-selected={p.months === period.months}
-              onClick={() => setPeriod(p)}
-              className={`px-4 py-1.5 border-r-2 border-ink last:border-r-0 ${
-                p.months === period.months ? 'bg-ink text-paper' : 'text-ink hover:bg-ink/10'
-              }`}
-            >
-              {p.tab}
-            </button>
-          ))}
-        </div>
+        <PeriodSwitch value={period} onChange={setPeriod} label="Compare report card with" className="mt-6 text-lg" />
       </section>
 
       <Tiles all={indicators} period={period} />
-      <Manufacturing all={indicators} period={period} />
+      <Manufacturing all={indicators} />
 
       <section className="mt-12 bg-ink text-paper px-7 py-6 flex flex-wrap items-center justify-between gap-5">
         <div className="font-display font-extrabold text-4xl sm:text-5xl leading-none">Compare administrations</div>
