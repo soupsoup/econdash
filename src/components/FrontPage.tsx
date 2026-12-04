@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IndicatorData, IndicatorDataPoint } from '../types';
 import { presidents } from '../data/presidents';
@@ -22,12 +22,21 @@ export const FRONT_PAGE_IDS = [
 interface Reading {
   indicator: IndicatorData['indicator'];
   latest: IndicatorDataPoint;
+  // The reading the tile compares against: the one nearest `target`.
   yearAgo?: IndicatorDataPoint;
-  // The date exactly one year before `latest`. When the source never published
+  // The date exactly `months` before `latest`. When the source never published
   // that period (e.g. Oct 2025 unemployment, skipped in the shutdown), yearAgo
   // falls back to the nearest period and the tile says so.
   target: string;
 }
+
+// The comparison periods a visitor can pick on the report card.
+export const PERIODS = [
+  { months: 12, tab: 'Year ago', against: 'a year ago', summary: 'on the year', note: 'the same period a year earlier' },
+  { months: 6, tab: '6 months ago', against: 'six months ago', summary: 'over six months', note: 'the same period six months earlier' },
+  { months: 1, tab: '1 month ago', against: 'a month ago', summary: 'on the month', note: 'the previous reading about a month earlier' },
+] as const;
+type Period = typeof PERIODS[number];
 
 const time = (d: string) => new Date(d + 'T00:00:00').getTime();
 const monthYear = (d: string) =>
@@ -38,7 +47,7 @@ const quarter = (d: string) => {
   return `Q${Math.floor(dt.getMonth() / 3) + 1} ${dt.getFullYear()}`;
 };
 
-function read(all: IndicatorData[], id: string): Reading | null {
+function read(all: IndicatorData[], id: string, months: number): Reading | null {
   const item = all.find(d => d.indicator?.id === id);
   if (!item || !item.data) return null;
   const asc = item.data
@@ -46,18 +55,22 @@ function read(all: IndicatorData[], id: string): Reading | null {
     .sort((a, b) => time(a.date) - time(b.date));
   if (asc.length === 0) return null;
   const latest = asc[asc.length - 1];
+  // A quarterly series has nothing a month back; compare with the prior quarter.
+  const back = item.indicator.frequency === 'quarterly' ? Math.max(months, 3) : months;
   const target = new Date(latest.date + 'T00:00:00');
-  target.setFullYear(target.getFullYear() - 1);
+  target.setMonth(target.getMonth() - back);
   let yearAgo: IndicatorDataPoint | undefined;
-  let best = 45 * 86400000; // must be within ~45 days of one year earlier
+  // Must land near the target: ~45 days for 6- and 12-month looks, ~20 for one month.
+  let best = (back === 1 ? 20 : 45) * 86400000;
   for (const p of asc) {
+    if (p === latest) continue;
     const diff = Math.abs(time(p.date) - target.getTime());
     if (diff < best) {
       best = diff;
       yearAgo = p;
     }
   }
-  return { indicator: item.indicator, latest, yearAgo, target: `${target.getFullYear()}${latest.date.slice(4)}` };
+  return { indicator: item.indicator, latest, yearAgo, target: `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}${latest.date.slice(7)}` };
 }
 
 type Verdict = 'better' | 'worse' | 'flat';
@@ -86,8 +99,8 @@ const TILE_STYLE: Record<Verdict, { box: string; badge: string; word: string }> 
   flat: { box: 'border-2 border-ink text-ink', badge: 'bg-ink text-paper', word: 'Flat' },
 };
 
-function Tiles({ all }: { all: IndicatorData[] }) {
-  const tiles = TILES.map(t => ({ t, r: read(all, t.id) })).filter(x => x.r) as { t: typeof TILES[number]; r: Reading }[];
+function Tiles({ all, period }: { all: IndicatorData[]; period: Period }) {
+  const tiles = TILES.map(t => ({ t, r: read(all, t.id, period.months) })).filter(x => x.r) as { t: typeof TILES[number]; r: Reading }[];
   if (tiles.length === 0) return null;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -108,7 +121,8 @@ function Tiles({ all }: { all: IndicatorData[] }) {
             {r.yearAgo && (
               <div className="mt-1 text-base font-medium">
                 Was {t.fmt(r.yearAgo.value)} in {(t.period ?? monthYear)(r.yearAgo.date)}
-                {(t.period ?? monthYear)(r.yearAgo.date) !== (t.period ?? monthYear)(r.target) &&
+                {r.indicator.frequency === 'monthly' &&
+                  (t.period ?? monthYear)(r.yearAgo.date) !== (t.period ?? monthYear)(r.target) &&
                   ` (${(t.period ?? monthYear)(r.target)} not collected)`}
               </div>
             )}
@@ -130,8 +144,8 @@ const MFG: { id: string; label: string; fmt: (v: number) => string }[] = [
 ];
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five'];
 
-function Manufacturing({ all }: { all: IndicatorData[] }) {
-  const cells = MFG.map(m => ({ m, r: read(all, m.id) })).filter(x => x.r) as { m: typeof MFG[number]; r: Reading }[];
+function Manufacturing({ all, period }: { all: IndicatorData[]; period: Period }) {
+  const cells = MFG.map(m => ({ m, r: read(all, m.id, period.months) })).filter(x => x.r) as { m: typeof MFG[number]; r: Reading }[];
   if (cells.length === 0) return null;
   const withYear = cells.filter(c => c.r.yearAgo);
   const up = withYear.filter(c => c.r.latest.value > (c.r.yearAgo as IndicatorDataPoint).value).length;
@@ -139,8 +153,8 @@ function Manufacturing({ all }: { all: IndicatorData[] }) {
     withYear.length === 0
       ? 'Manufacturing'
       : up === withYear.length
-        ? `Manufacturing, all ${NUMBER_WORDS[up] ?? up} up on the year`
-        : `Manufacturing, ${up} of ${withYear.length} up on the year`;
+        ? `Manufacturing, all ${NUMBER_WORDS[up] ?? up} up ${period.summary}`
+        : `Manufacturing, ${up} of ${withYear.length} up ${period.summary}`;
   return (
     <section className="mt-14">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-[3px] border-ink pb-2">
@@ -166,6 +180,7 @@ function Manufacturing({ all }: { all: IndicatorData[] }) {
 
 export default function FrontPage({ indicators }: { indicators: IndicatorData[] }) {
   const month = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const [period, setPeriod] = useState<Period>(PERIODS[0]);
   return (
     <>
       <section className="pt-4 pb-10">
@@ -174,12 +189,28 @@ export default function FrontPage({ indicators }: { indicators: IndicatorData[] 
           Is it getting better?
         </h1>
         <p className="mt-6 max-w-2xl text-xl leading-snug text-ink-soft">
-          Every indicator, compared with a year ago. No spin, just the direction of travel.
+          Every indicator, compared with {period.against}. No spin, just the direction of travel.
         </p>
+        <div role="tablist" aria-label="Compare with" className="mt-6 inline-flex border-2 border-ink font-display font-bold text-lg tracking-[0.06em] uppercase">
+          {PERIODS.map(p => (
+            <button
+              key={p.months}
+              type="button"
+              role="tab"
+              aria-selected={p.months === period.months}
+              onClick={() => setPeriod(p)}
+              className={`px-4 py-1.5 border-r-2 border-ink last:border-r-0 ${
+                p.months === period.months ? 'bg-ink text-paper' : 'text-ink hover:bg-ink/10'
+              }`}
+            >
+              {p.tab}
+            </button>
+          ))}
+        </div>
       </section>
 
-      <Tiles all={indicators} />
-      <Manufacturing all={indicators} />
+      <Tiles all={indicators} period={period} />
+      <Manufacturing all={indicators} period={period} />
 
       <section className="mt-12 bg-ink text-paper px-7 py-6 flex flex-wrap items-center justify-between gap-5">
         <div className="font-display font-extrabold text-4xl sm:text-5xl leading-none">Compare administrations</div>
@@ -196,7 +227,7 @@ export default function FrontPage({ indicators }: { indicators: IndicatorData[] 
       </section>
 
       <p className="mt-4 text-sm text-ink-soft">
-        Better and Worse judge each move by whether it is generally good for households. Comparisons are to the same period a year earlier.
+        Better and Worse judge each move by whether it is generally good for households. Comparisons are to {period.note}.
       </p>
     </>
   );
