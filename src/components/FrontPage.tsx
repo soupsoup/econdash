@@ -23,6 +23,10 @@ interface Reading {
   indicator: IndicatorData['indicator'];
   latest: IndicatorDataPoint;
   yearAgo?: IndicatorDataPoint;
+  // The date exactly one year before `latest`. When the source never published
+  // that period (e.g. Oct 2025 unemployment, skipped in the shutdown), yearAgo
+  // falls back to the nearest period and the tile says so.
+  target: string;
 }
 
 const time = (d: string) => new Date(d + 'T00:00:00').getTime();
@@ -53,7 +57,7 @@ function read(all: IndicatorData[], id: string): Reading | null {
       yearAgo = p;
     }
   }
-  return { indicator: item.indicator, latest, yearAgo };
+  return { indicator: item.indicator, latest, yearAgo, target: `${target.getFullYear()}${latest.date.slice(4)}` };
 }
 
 type Verdict = 'better' | 'worse' | 'flat';
@@ -104,6 +108,8 @@ function Tiles({ all }: { all: IndicatorData[] }) {
             {r.yearAgo && (
               <div className="mt-1 text-base font-medium">
                 Was {t.fmt(r.yearAgo.value)} in {(t.period ?? monthYear)(r.yearAgo.date)}
+                {(t.period ?? monthYear)(r.yearAgo.date) !== (t.period ?? monthYear)(r.target) &&
+                  ` (${(t.period ?? monthYear)(r.target)} not collected)`}
               </div>
             )}
           </Link>
