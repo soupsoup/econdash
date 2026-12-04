@@ -121,7 +121,7 @@ function Tiles({ all, period }: { all: IndicatorData[]; period: Period }) {
             {r.yearAgo && (
               <div className="mt-1 text-base font-medium">
                 Was {t.fmt(r.yearAgo.value)} in {(t.period ?? monthYear)(r.yearAgo.date)}
-                {r.indicator.frequency === 'monthly' &&
+                {Math.abs(time(r.yearAgo.date) - time(r.target)) > 20 * 86400000 &&
                   (t.period ?? monthYear)(r.yearAgo.date) !== (t.period ?? monthYear)(r.target) &&
                   ` (${(t.period ?? monthYear)(r.target)} not collected)`}
               </div>
