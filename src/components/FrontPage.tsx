@@ -255,9 +255,9 @@ export default function FrontPage({ indicators }: { indicators: IndicatorData[] 
               {p.name.split(' ').slice(-1)[0]}
             </span>
           ))}
-          <a href="#presidential-comparison" className="bg-flag border-2 border-flag text-white px-4 py-1 hover:text-white hover:brightness-110">
+          <Link to="/administrations" className="bg-flag border-2 border-flag text-white px-4 py-1 hover:text-white hover:brightness-110">
             Compare →
-          </a>
+          </Link>
         </div>
       </section>
 

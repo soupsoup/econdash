@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import Header from '../components/Header';
 import IndicatorCard from '../components/IndicatorCard';
-import PresidentialComparison from '../components/PresidentialComparison';
 import DataSourceInfo from '../components/DataSourceInfo';
 import NextUpdates from '../components/NextUpdates';
 import PresidentSchedule from '../components/PresidentSchedule';
 import { useQuery } from 'react-query';
+import { useNavigate } from 'react-router-dom';
 import { fetchAllIndicatorsData, checkForDataUpdates } from '../services/api';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { economicIndicators } from '../data/indicators';
@@ -24,6 +24,14 @@ export default function Dashboard() {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [visibleCharts] = useVisibleCharts();
+  const navigate = useNavigate();
+
+  // The comparison used to live at /#presidential-comparison; send old links to its page.
+  useEffect(() => {
+    if (window.location.hash === '#presidential-comparison') {
+      navigate('/administrations', { replace: true });
+    }
+  }, [navigate]);
 
   const { data: indicators, isLoading, isError, error, refetch } = useQuery<IndicatorData[]>(
     'allIndicatorsData',
@@ -151,7 +159,7 @@ export default function Dashboard() {
                   <div className="border-t-2 border-ink pt-4">
                     <h3 className="text-lg font-semibold mb-2">Presidential Impact</h3>
                     <p className="text-ink-soft mb-4">Explore how different presidential administrations have affected the economy.</p>
-                    <a href="/indicator/unemployment" className="text-accent hover:underline">View Analysis →</a>
+                    <a href="/administrations" className="text-accent hover:underline">View Analysis →</a>
                   </div>
                   <div className="border-t-2 border-ink pt-4">
                     <h3 className="text-lg font-semibold mb-2">Economic Calendar</h3>
@@ -168,12 +176,7 @@ export default function Dashboard() {
             <PresidentSchedule />
           </div>
           
-          {!isLoading && hasValidData && (
-            <div className="space-y-12">
-              <PresidentialComparison indicatorsData={indicators} />
-              <DataSourceInfo />
-            </div>
-          )}
+          {!isLoading && hasValidData && <DataSourceInfo />}
         </div>
       </main>
     </div>

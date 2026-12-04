@@ -219,3 +219,118 @@ export const economicIndicators: EconomicIndicator[] = [
     transform: 'none'
   }
 ];
+
+// Extra manufacturing series. They chart on the manufacturing pages only, so
+// they stay out of the scoreboard, the administration comparison and the
+// release schedule, which all read economicIndicators.
+export const manufacturingExtras: EconomicIndicator[] = [
+  {
+    id: 'new-orders-mfg',
+    name: 'Factory New Orders',
+    description: 'New orders for all manufactured goods, millions of dollars (Census), seasonally adjusted',
+    unit: '$M',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/AMTMNO',
+    frequency: 'monthly',
+    higherIsBetter: true,
+    seriesId: 'AMTMNO',
+    transform: 'none'
+  },
+  {
+    id: 'durable-goods-orders-mfg',
+    name: 'Durable Goods Orders',
+    description: 'New orders for durable goods, millions of dollars (Census), seasonally adjusted',
+    unit: '$M',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/DGORDER',
+    frequency: 'monthly',
+    higherIsBetter: true,
+    seriesId: 'DGORDER',
+    transform: 'none'
+  },
+  {
+    id: 'job-openings-mfg',
+    name: 'Manufacturing Job Openings',
+    description: 'Open manufacturing jobs at month end, thousands (BLS JOLTS), seasonally adjusted',
+    unit: 'thousands',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/JTS3000JOL',
+    frequency: 'monthly',
+    higherIsBetter: true,
+    seriesId: 'JTS3000JOL',
+    transform: 'none'
+  },
+  {
+    id: 'weekly-hours-mfg',
+    name: 'Factory Workweek',
+    description: 'Average weekly hours of production workers in manufacturing (BLS), seasonally adjusted',
+    unit: 'hours',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/AWHMAN',
+    frequency: 'monthly',
+    higherIsBetter: true,
+    seriesId: 'AWHMAN',
+    transform: 'none'
+  },
+  {
+    id: 'hourly-earnings-mfg',
+    name: 'Manufacturing Hourly Pay',
+    description: 'Average hourly earnings of all manufacturing employees, dollars (BLS), seasonally adjusted',
+    unit: '$/hr',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/CES3000000003',
+    frequency: 'monthly',
+    higherIsBetter: true,
+    seriesId: 'CES3000000003',
+    transform: 'none'
+  },
+  {
+    id: 'producer-prices-mfg',
+    name: 'Factory Prices (12-Month % Change)',
+    description: '12-month percent change in the producer price index for total manufacturing industries (BLS)',
+    unit: '%',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/PCUOMFGOMFG',
+    frequency: 'monthly',
+    higherIsBetter: false,
+    seriesId: 'PCUOMFGOMFG',
+    transform: 'none',
+    fredUnits: 'pc1'
+  },
+  {
+    id: 'philly-fed-mfg',
+    name: 'Philadelphia Fed Manufacturing Survey',
+    description: 'Philadelphia Fed general activity diffusion index; above 0 means expansion',
+    unit: 'index',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/GACDFSA066MSFRBPHI',
+    frequency: 'monthly',
+    higherIsBetter: true,
+    seriesId: 'GACDFSA066MSFRBPHI',
+    transform: 'none'
+  },
+  {
+    id: 'dallas-fed-mfg',
+    name: 'Dallas Fed Manufacturing Survey',
+    description: 'Texas manufacturing general business activity diffusion index (Dallas Fed); above 0 means expansion',
+    unit: 'index',
+    source: 'fred',
+    sourceUrl: 'https://fred.stlouisfed.org/series/BACTSAMFRBDAL',
+    frequency: 'monthly',
+    higherIsBetter: true,
+    seriesId: 'BACTSAMFRBDAL',
+    transform: 'none'
+  }
+];
+
+export const allIndicators: EconomicIndicator[] = [...economicIndicators, ...manufacturingExtras];
+
+// Every manufacturing series, in the order the manufacturing pages list them.
+export const MANUFACTURING_IDS: string[] = [
+  'industrial-production-mfg',
+  'capacity-utilization-mfg',
+  'manufacturing-employment',
+  'core-capital-goods-orders',
+  'empire-state-manufacturing',
+  ...manufacturingExtras.map(i => i.id),
+];

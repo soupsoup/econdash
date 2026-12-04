@@ -8,6 +8,8 @@ import DetailChart from '../components/DetailChart';
 import PresidentialPeriods from '../components/PresidentialPeriods';
 import DataTable from '../components/DataTable';
 import ApiErrorNotice from '../components/MockDataNotice';
+import ManufacturingCharts from '../components/ManufacturingCharts';
+import { MANUFACTURING_IDS } from '../data/indicators';
 import { EconomicIndicator } from '../types';
 
 const IndicatorDetail: React.FC = () => {
@@ -361,6 +363,8 @@ const IndicatorDetail: React.FC = () => {
             <DataTable data={processedData} indicator={indicatorData.indicator} />
           </section>
         )}
+
+        {id && MANUFACTURING_IDS.includes(id) && <ManufacturingCharts currentId={id} />}
 
         <section className="mt-12 border-t-[3px] border-ink pt-5">
           <div className="flex items-baseline justify-between gap-3 mb-4">
