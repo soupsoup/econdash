@@ -10,7 +10,7 @@ interface HeaderProps {
 const NAV = [
   { href: '/', label: 'Scoreboard', match: (p: string) => p === '/' },
   { href: '/indicator/industrial-production-mfg', label: 'Manufacturing', match: (p: string) => p.includes('-mfg') || p.includes('manufacturing') || p.includes('capital-goods') },
-  { href: '/#presidential-comparison', label: 'Administrations', match: () => false },
+  { href: '/administrations', label: 'Administrations', match: (p: string) => p.startsWith('/administrations') },
   { href: '/posts', label: 'Updates', match: (p: string) => p.startsWith('/post') },
 ];
 
