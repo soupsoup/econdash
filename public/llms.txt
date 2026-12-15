@@ -1,0 +1,42 @@
+# The Economy
+
+> Key U.S. economic indicators from FRED, BLS, BEA and Census, without the spin. Each indicator is charted over time and compared across presidential administrations. Published by Anthony DeRosa at https://theeconomy.net.
+
+## Main pages
+
+- [Dashboard](https://theeconomy.net/): every indicator at a glance with its latest value
+- [Compare administrations](https://theeconomy.net/administrations): how each indicator moved under each president
+- [Analysis and news](https://theeconomy.net/posts): short pieces on economic data, tariffs and the Fed
+
+## Indicators
+
+- [Unemployment Rate](https://theeconomy.net/indicator/unemployment): Percentage of the labor force that is unemployed and actively seeking employment
+- [GDP Growth Rate](https://theeconomy.net/indicator/gdp-growth): Quarterly percent change in real Gross Domestic Product (GDP), seasonally adjusted annual rate
+- [Total Nonfarm Employment](https://theeconomy.net/indicator/job-creation): Total number of U.S. workers
+- [Federal Debt to GDP](https://theeconomy.net/indicator/federal-debt): Federal debt as a percentage of GDP
+- [Average Gas Price](https://theeconomy.net/indicator/gas-prices): U.S. regular all formulations retail gasoline prices
+- [Real Median Household Income](https://theeconomy.net/indicator/median-income): Inflation-adjusted median household income
+- [S&P 500 Index](https://theeconomy.net/indicator/stock-market): Stock market performance measured by the S&P 500 index
+- [Egg Prices](https://theeconomy.net/indicator/egg-prices): Average Price: Eggs, Grade A, Large (Cost per Dozen) in U.S. City Average
+- [Crude Oil Prices (WTI)](https://theeconomy.net/indicator/crude-oil): Crude Oil Prices: West Texas Intermediate (WTI) - Cushing, Oklahoma
+- [30-Year Fixed Rate Mortgage Average](https://theeconomy.net/indicator/mortgage-30yr): Average interest rate for 30-year fixed-rate mortgages in the United States
+- [Consumer Price Index (12-Month % Change)](https://theeconomy.net/indicator/cpi): 12-month percent change in Consumer Price Index for All Urban Consumers (CPI-U)
+- [Core PCE Inflation (12-Month % Change)](https://theeconomy.net/indicator/core-pce): 
+- [Initial Jobless Claims](https://theeconomy.net/indicator/jobless-claims): New filings for unemployment insurance each week, seasonally adjusted. A fast read on layoffs.
+- [Manufacturing Industrial Production](https://theeconomy.net/indicator/industrial-production-mfg): Federal Reserve index of real manufacturing output (2017 = 100), seasonally adjusted
+- [Manufacturing Capacity Utilization](https://theeconomy.net/indicator/capacity-utilization-mfg): Percent of manufacturing capacity in use, Federal Reserve, seasonally adjusted
+- [Manufacturing Employment](https://theeconomy.net/indicator/manufacturing-employment): All employees in manufacturing, thousands of jobs, seasonally adjusted (BLS)
+- [Core Capital Goods Orders](https://theeconomy.net/indicator/core-capital-goods-orders): New orders for nondefense capital goods excluding aircraft, millions of dollars (Census), a gauge of business investment
+- [Empire State Manufacturing Survey](https://theeconomy.net/indicator/empire-state-manufacturing): NY Fed general business conditions diffusion index; above 0 means expansion
+- [Factory New Orders](https://theeconomy.net/indicator/new-orders-mfg): New orders for all manufactured goods, millions of dollars (Census), seasonally adjusted
+- [Durable Goods Orders](https://theeconomy.net/indicator/durable-goods-orders-mfg): New orders for durable goods, millions of dollars (Census), seasonally adjusted
+- [Manufacturing Job Openings](https://theeconomy.net/indicator/job-openings-mfg): Open manufacturing jobs at month end, thousands (BLS JOLTS), seasonally adjusted
+- [Factory Workweek](https://theeconomy.net/indicator/weekly-hours-mfg): Average weekly hours of production workers in manufacturing (BLS), seasonally adjusted
+- [Manufacturing Hourly Pay](https://theeconomy.net/indicator/hourly-earnings-mfg): Average hourly earnings of all manufacturing employees, dollars (BLS), seasonally adjusted
+- [Factory Prices (12-Month % Change)](https://theeconomy.net/indicator/producer-prices-mfg): 12-month percent change in the producer price index for total manufacturing industries (BLS)
+- [Philadelphia Fed Manufacturing Survey](https://theeconomy.net/indicator/philly-fed-mfg): Philadelphia Fed general activity diffusion index; above 0 means expansion
+- [Dallas Fed Manufacturing Survey](https://theeconomy.net/indicator/dallas-fed-mfg): Texas manufacturing general business activity diffusion index (Dallas Fed); above 0 means expansion
+
+## Sources
+
+Data comes from the Federal Reserve Bank of St. Louis (FRED), the Bureau of Labor Statistics, the Bureau of Economic Analysis, the Census Bureau and the Federal Reserve. Each indicator page links to its source series.
