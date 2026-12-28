@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { economicIndicators } from '../data/indicators';
 import { getNextUpdateDate, formatDateTime } from '../utils/dateUtils';
 import { useVisibleCharts } from '../hooks/useVisibleCharts';
+import { RELEASE_CALENDARS, RELEASE_SCHEDULE_CHECKED } from '../data/releaseCalendars';
 
 interface UpdateInfo {
   id: string;
   name: string;
-  nextUpdate: Date;
+  nextUpdate: Date | null;
 }
 
 // ErrorBoundary component
@@ -31,63 +32,34 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 }
 
 const NextUpdates: React.FC = () => {
-  const [updates, setUpdates] = useState<UpdateInfo[]>([]);
-  const [timeUntilNextUpdate, setTimeUntilNextUpdate] = useState<string>('');
+  const [now, setNow] = useState(() => new Date());
   const [visibleCharts] = useVisibleCharts();
 
   useEffect(() => {
-    // Calculate next update for each visible indicator
-    const updateInfos = economicIndicators
-      .filter(indicator => visibleCharts.includes(indicator.id))
-      .map(indicator => {
-        const nextUpdate = getNextUpdateDate(indicator);
-        if (!nextUpdate) return null;
-        return {
-          id: indicator.id,
-          name: indicator.name,
-          nextUpdate
-        };
-      })
-      .filter((info): info is UpdateInfo => info !== null);
-
-    // Sort by next update date
-    const sortedUpdates = updateInfos.sort((a, b) => 
-      a.nextUpdate.getTime() - b.nextUpdate.getTime()
-    );
-
-    setUpdates(sortedUpdates);
-  }, [visibleCharts]);
-
-  useEffect(() => {
-    if (updates.length === 0) return;
-
-    const updateCountdown = () => {
-      const now = new Date();
-      const nextUpdate = updates[0].nextUpdate;
-      const diff = nextUpdate.getTime() - now.getTime();
-
-      if (diff <= 0) {
-        setTimeUntilNextUpdate('Due now');
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
-      let countdown = '';
-      if (days > 0) countdown += `${days}d `;
-      if (hours > 0) countdown += `${hours}h `;
-      countdown += `${minutes}m`;
-
-      setTimeUntilNextUpdate(countdown);
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 60000); // Update every minute
-
+    // Recompute the release list as well as the countdown on long-open tabs.
+    const updateClock = () => setNow(new Date());
+    const interval = setInterval(updateClock, 60000);
     return () => clearInterval(interval);
-  }, [updates]);
+  }, []);
+
+  const updates = useMemo(() => economicIndicators
+    .filter(indicator => visibleCharts.includes(indicator.id))
+    .map((indicator): UpdateInfo => ({
+      id: indicator.id,
+      name: indicator.name,
+      nextUpdate: getNextUpdateDate(indicator, now)
+    }))
+    .sort((a, b) => (a.nextUpdate?.getTime() ?? Infinity) - (b.nextUpdate?.getTime() ?? Infinity)),
+    [visibleCharts, now]);
+
+  const nextRelease = updates.find(update => update.nextUpdate !== null);
+  const diff = nextRelease?.nextUpdate ? nextRelease.nextUpdate.getTime() - now.getTime() : 0;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+  const timeUntilNextUpdate = diff < 60000
+    ? 'less than 1m'
+    : `${days ? `${days}d ` : ''}${hours ? `${hours}h ` : ''}${minutes}m`;
 
   return (
     <ErrorBoundary>
@@ -97,11 +69,11 @@ const NextUpdates: React.FC = () => {
           <span className="eyebrow">Release schedule</span>
         </div>
 
-        {updates.length > 0 && (
+        {nextRelease && (
           <div className="mb-2 py-4 border-y border-ink">
             <div className="eyebrow !text-accent">Next release</div>
             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <span className="font-display font-extrabold text-2xl tracking-tight">{updates[0].name}</span>
+              <span className="font-display font-extrabold text-2xl tracking-tight">{nextRelease.name}</span>
               <span className="font-mono text-sm">in {timeUntilNextUpdate}</span>
             </div>
           </div>
@@ -114,10 +86,19 @@ const NextUpdates: React.FC = () => {
               className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3 border-b border-rule"
             >
               <span className="font-semibold">{update.name}</span>
-              <span className="font-mono text-sm text-ink-soft sm:text-right">{formatDateTime(update.nextUpdate)}</span>
+              <span className="font-mono text-sm text-ink-soft sm:text-right">
+                {update.nextUpdate && RELEASE_CALENDARS[update.id] ? (
+                  <a href={RELEASE_CALENDARS[update.id]?.source} target="_blank" rel="noreferrer" className="underline">
+                    {formatDateTime(update.nextUpdate)}
+                  </a>
+                ) : 'Date not confirmed'}
+              </span>
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-xs text-ink-soft">
+          Published agency dates checked {RELEASE_SCHEDULE_CHECKED}. Release schedules may change.
+        </p>
       </section>
     </ErrorBoundary>
   );
