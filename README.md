@@ -122,3 +122,18 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## Support
 
 For support, please open an issue in the GitHub repository or contact the maintainers.
+
+### Upcoming data releases
+
+The release calendar uses the dated agency schedules in
+`src/data/releaseCalendars.ts`, with source URLs and explicit Eastern UTC offsets.
+The current snapshot covers published 2027 dates. These are scheduled publication
+times, not a guarantee that the dashboard's upstream data has already refreshed.
+Review the source calendars periodically, when agencies reschedule releases, and
+before the end of the year. Update the snapshot's checked date when you verify it.
+When a future date is not available, the UI shows "Date not confirmed" and omits
+that indicator from the countdown instead of inventing a date.
+
+Run `npm run test:calendar` on Node 22.18+ (or Node 24), and
+`npm run build` before deploying. To check time-zone invariance, repeat the
+calendar tests with `TZ=UTC` and `TZ=America/New_York`.
