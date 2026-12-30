@@ -15,10 +15,7 @@ import { BreakingNewsBanner } from '../components/BreakingNewsBanner';
 import NewsFeed from '../components/NewsFeed';
 import FrontPage, { FRONT_PAGE_IDS } from '../components/FrontPage';
 import LatestPost from '../components/LatestPost';
-
-const INDICATOR_GROUPS = [
-  { title: 'More Indicators', note: 'Inflation, debt, income', ids: (id: string) => !FRONT_PAGE_IDS.includes(id) },
-];
+import { fetchSeriesUpdates, newestFirst } from '../utils/indicatorUpdates';
 
 export default function Dashboard() {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
@@ -77,6 +74,20 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, [refetch]);
 
+  const { data: updates } = useQuery('indicatorUpdates', fetchSeriesUpdates, {
+    refetchInterval: 1000 * 60 * 15,
+    retry: false
+  });
+
+  const moreIndicators = newestFirst(
+    economicIndicators
+      .filter(({ id }) => !FRONT_PAGE_IDS.includes(id) && visibleCharts.includes(id) && id !== 'GOLDAMGBD228NLBM')
+      .map((indicator): IndicatorData =>
+        indicators?.find(d => d.indicator?.id === indicator.id) ?? { indicator, data: [], source: 'api' }
+      ),
+    updates
+  );
+
   // Check if we have any valid data to display
   const hasValidData = indicators && indicators.length > 0;
 
@@ -112,36 +123,28 @@ export default function Dashboard() {
 
               <LatestPost />
 
-              {INDICATOR_GROUPS.map(group => {
-                const items = economicIndicators.filter(
-                  indicator =>
-                    group.ids(indicator.id) &&
-                    visibleCharts.includes(indicator.id) &&
-                    indicator.id !== 'GOLDAMGBD228NLBM' // Remove FRED gold price indicator
-                );
-                if (items.length === 0) return null;
-                return (
-                  <section key={group.title}>
-                    <div className="flex items-baseline justify-between border-b-[3px] border-ink pb-2 mb-6">
-                      <h2 className="section-title">{group.title}</h2>
-                      <span className="eyebrow hidden sm:inline">{group.note}</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-4">
-                      {items.map(indicator => {
-                        const indicatorData = indicators.find(d => d.indicator?.id === indicator.id);
-                        return (
-                          <IndicatorCard
-                            key={indicator.id}
-                            data={indicatorData || { indicator, data: [], source: 'api' }}
-                            isLoading={isLoading || isRefreshing}
-                            refetch={refetch}
-                          />
-                        );
-                      })}
-                    </div>
-                  </section>
-                );
-              })}
+              {moreIndicators.length > 0 && (
+                <section>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-[3px] border-ink pb-2 mb-6">
+                    <h2 className="section-title">More Indicators</h2>
+                    <span className="eyebrow">
+                      {moreIndicators.some(row => row.updatedAt !== undefined)
+                        ? 'Most recently updated first' : 'Latest readings first'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-4">
+                    {moreIndicators.map(({ item, updatedAt }) => (
+                      <IndicatorCard
+                        key={item.indicator.id}
+                        data={item}
+                        updatedAt={updatedAt}
+                        isLoading={isLoading || isRefreshing}
+                        refetch={refetch}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
             </>
           ) : (
             !isLoading && (
