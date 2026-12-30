@@ -248,7 +248,7 @@ export const fetchIndicatorData = async (indicatorId: string): Promise<Indicator
       console.error(`No uploaded data available for ${indicatorId}`);
       throw new Error('No uploaded data available');
     }
-    return JSON.parse(uploadedData);
+    return { ...JSON.parse(uploadedData), source: 'csv' };
   }
 
   try {
@@ -493,9 +493,9 @@ export const fetchIndicatorData = async (indicatorId: string): Promise<Indicator
           // Debug: print last 5 dates and values
           console.log('[CPI CSV Fallback] Last 5 percentChangeData:', processedData.slice(-5).map((p: any) => ({date: p.date, value: p.value})));
         }
-        return { indicator, data: processedData, source: 'api' } as IndicatorData;
+        return { indicator, data: processedData, source: 'csv' } as IndicatorData;
       }
-      return { indicator, data: parsed.data, source: 'api' } as IndicatorData;
+      return { indicator, data: parsed.data, source: 'csv' } as IndicatorData;
     }
     throw error;
   }

@@ -6,11 +6,12 @@ import DetailChart from './DetailChart'; // Changed import
 
 interface IndicatorCardProps {
   data: IndicatorData | null;
+  updatedAt?: number;
   isLoading: boolean;
   refetch: () => void; 
 }
 
-const IndicatorCard: React.FC<IndicatorCardProps> = ({ data, isLoading, refetch }) => {
+const IndicatorCard: React.FC<IndicatorCardProps> = ({ data, updatedAt, isLoading, refetch }) => {
   if (isLoading) {
     return (
       <div className="border-t-2 border-ink pt-4 pb-6 animate-pulse">
@@ -193,7 +194,14 @@ const IndicatorCard: React.FC<IndicatorCardProps> = ({ data, isLoading, refetch 
 
       <div className="mt-4 font-mono text-sm uppercase tracking-wide text-ink-soft flex justify-between items-center">
         <div>
-          <span>Updated {indicator.frequency}</span>
+          {updatedAt !== undefined && (
+            <time className="block font-bold text-ink" dateTime={new Date(updatedAt).toISOString()}>
+              Updated {new Date(updatedAt).toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York'
+              })}
+            </time>
+          )}
+          <span>{indicator.frequency}</span>
           <span className="mx-2">•</span>
           <span>Source: {indicator.source}</span>
         </div>
